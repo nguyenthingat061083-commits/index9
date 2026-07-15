@@ -1,0 +1,642 @@
+```html
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flu Mod Menu Pro</title>
+    <style>
+        /* HỆ THỐNG BIẾN ĐỔI MÀU DỰA TRÊN ẢNH GỐC */
+        :root {
+            --menu-bg: #11141a;
+            --sidebar-bg: #090b0e;
+            --item-bg: #171b24;
+            --border-color: #222834;
+            --accent-color: #ff551a; /* Màu cam mặc định từ ảnh */
+            --accent-hover: #e04410;
+            --text-main: #ffffff;
+            --text-sub: #888e9b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: #1c1d22;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Khung Menu Chính bám sát kích thước ảnh */
+        #flu-menu {
+            width: 700px;
+            height: 460px;
+            background-color: var(--menu-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            position: absolute;
+            overflow: hidden;
+        }
+
+        /* Thanh tiêu đề trên cùng dùng để kéo thả */
+        .menu-top-bar {
+            height: 35px;
+            background-color: var(--sidebar-bg);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 15px;
+            cursor: move;
+        }
+
+        .menu-logo {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--accent-color);
+            letter-spacing: 1px;
+        }
+
+        .menu-close-btn {
+            color: var(--text-sub);
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .menu-close-btn:hover { color: #ff3333; }
+
+        /* Khung chứa cột trái và cột phải */
+        .menu-body {
+            display: flex;
+            flex: 1;
+            height: calc(100% - 35px);
+        }
+
+        /* Sidebar bên trái chứa các Tab điều hướng */
+        .sidebar {
+            width: 140px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding-top: 10px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-sub);
+            padding: 14px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+            opacity: 0.7;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+        }
+
+        /* Khi Tab được chọn: Icon đổi màu accent, có vạch dọc bên phải */
+        .tab-btn.active {
+            color: var(--text-main);
+        }
+
+        .tab-btn.active svg {
+            color: var(--accent-color);
+            opacity: 1;
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            right: -1px;
+            top: 15%;
+            height: 70%;
+            width: 2.5px;
+            background-color: var(--accent-color);
+            box-shadow: -2px 0 8px var(--accent-color);
+        }
+
+        /* Nội dung hiển thị bên phải */
+        .content-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: var(--menu-bg);
+        }
+
+        .content-area::-webkit-scrollbar {
+            width: 4px;
+        }
+        .content-area::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 2px;
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* Tiêu đề mỗi Tab vẽ chuẩn theo ảnh */
+        .panel-title-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 5px;
+        }
+
+        .panel-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent-color);
+            letter-spacing: 0.5px;
+        }
+
+        .panel-divider {
+            color: var(--border-color);
+            font-weight: 300;
+        }
+
+        .panel-subtitle {
+            font-size: 11px;
+            color: var(--text-sub);
+        }
+
+        /* List các chức năng thành phần */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* Dòng chức năng dạng Checkbox */
+        .option-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 10px;
+            border-radius: 4px;
+        }
+        .option-row:hover {
+            background-color: rgba(255, 255, 255, 0.01);
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text-main);
+        }
+
+        .checkbox-wrapper input[type="checkbox"] {
+            display: none;
+        }
+
+        /* Khung vuông checkbox custom */
+        .box-check {
+            width: 15px;
+            height: 15px;
+            border: 1.5px solid var(--text-sub);
+            border-radius: 3px;
+            position: relative;
+            transition: all 0.1s ease;
+        }
+
+        .checkbox-wrapper input[type="checkbox"]:checked + .box-check {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        .checkbox-wrapper input[type="checkbox"]:checked + .box-check::after {
+            content: '';
+            position: absolute;
+            left: 4px;
+            top: 1px;
+            width: 3px;
+            height: 7px;
+            border: solid #fff;
+            border-width: 0 1.5px 1.5px 0;
+            transform: rotate(45deg);
+        }
+
+        /* Select Box tùy chọn thả xuống */
+        .select-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 4px 10px;
+        }
+
+        .select-label {
+            font-size: 11px;
+            color: var(--text-sub);
+        }
+
+        .select-clicker {
+            position: relative;
+            width: 100%;
+        }
+
+        .custom-select {
+            width: 100%;
+            background-color: var(--item-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 8px 10px;
+            border-radius: 4px;
+            outline: none;
+            font-size: 12.5px;
+            appearance: none;
+            cursor: pointer;
+        }
+
+        .select-clicker::after {
+            content: '▼';
+            font-size: 8px;
+            color: var(--text-sub);
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+
+        /* Chấm màu xem trước (Cho phần ESP Box / Skeleton đỏ xanh) */
+        .color-dots-group {
+            display: flex;
+            gap: 4px;
+        }
+        .dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 2px;
+        }
+        .dot-red { background-color: #ff3838; }
+        .dot-green { background-color: #2ed573; }
+
+        /* Text phụ trong Settings & Box cảnh báo đỏ */
+        .alert-box {
+            font-size: 11.5px;
+            color: #ff4747;
+            padding: 4px 10px;
+        }
+
+        .code-meta-box {
+            font-size: 11px;
+            font-family: monospace;
+            color: var(--text-sub);
+            background-color: rgba(0,0,0,0.15);
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            line-height: 1.5;
+        }
+
+        /* Nút Action lớn dưới Settings */
+        .btn-action {
+            background-color: var(--accent-color);
+            color: #fff;
+            border: none;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: background 0.2s;
+        }
+        .btn-action:hover { background-color: var(--accent-hover); }
+
+        /* KHU VỰC THAY ĐỔI MÀU TRONG TAB SETTINGS */
+        .color-picker-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: var(--item-bg);
+            border: 1px solid var(--border-color);
+            padding: 8px 10px;
+            border-radius: 4px;
+        }
+
+        .picker-title {
+            font-size: 12.5px;
+            color: var(--text-main);
+        }
+
+        .color-box-input {
+            appearance: none;
+            -webkit-appearance: none;
+            border: none;
+            width: 35px;
+            height: 18px;
+            border-radius: 2px;
+            cursor: pointer;
+            background: none;
+        }
+        .color-box-input::-webkit-color-swatch-wrapper { padding: 0; }
+        .color-box-input::-webkit-color-swatch {
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="flu-menu">
+    <div class="menu-top-bar" id="drag-zone">
+        <div class="menu-logo">FLU MENU PRO</div>
+        <div class="menu-close-btn">✕</div>
+    </div>
+
+    <div class="menu-body">
+        <div class="sidebar">
+            <button class="tab-btn active" onclick="openTab(event, 'aimbot')">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2"/></svg>
+                <span>Aimbot</span>
+            </button>
+            <button class="tab-btn" onclick="openTab(event, 'visuals')">
+                <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zm0 12.5c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
+                <span>Visuals</span>
+            </button>
+            <button class="tab-btn" onclick="openTab(event, 'misc')">
+                <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0-2-.9-2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+                <span>Misc</span>
+            </button>
+            <button class="tab-btn" onclick="openTab(event, 'settings')">
+                <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58z"/></svg>
+                <span>Settings</span>
+            </button>
+        </div>
+
+        <div class="content-area">
+
+            <div id="aimbot" class="tab-panel active">
+                <div class="panel-title-container">
+                    <span class="panel-title">🎯 AIMBOT</span>
+                    <span class="panel-divider">|</span>
+                    <span class="panel-subtitle">Automatically aim at enemies.</span>
+                </div>
+                <div class="options-list">
+                    <div class="option-row">
+                        <label class="checkbox-wrapper">
+                            <input type="checkbox" checked>
+                            <span class="box-check"></span>
+                            <span>Master switch</span>
+                        </label>
+                    </div>
+                    <div class="select-wrapper">
+                        <span class="select-label">Aiming method</span>
+                        <div class="select-clicker">
+                            <select class="custom-select">
+                                <option>Silent aimbot</option>
+                                <option>Vector aimbot</option>
+                                <option>Memory injection</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="option-row">
+                        <label class="checkbox-wrapper">
+                            <input type="checkbox" checked>
+                            <span class="box-check"></span>
+                            <span>Show FOV circle</span>
+                        </label>
+                    </div>
+                    <div class="select-wrapper">
+                        <span class="select-label">Ignore types</span>
+                        <div class="select-clicker">
+                            <select class="custom-select">
+                                <option>Invisible, Knocked</option>
+                                <option>Only Knocked</option>
+                                <option>None</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="select-wrapper">
+                        <span class="select-label">Hitbox</span>
+                        <div class="select-clicker">
+                            <select class="custom-select">
+                                <option>Randomized</option>
+                                <option>Head</option>
+                                <option>Chest</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="visuals" class="tab-panel">
+                <div class="panel-title-container">
+                    <span class="panel-title">👁️ VISUALS</span>
+                    <span class="panel-divider">|</span>
+                    <span class="panel-subtitle">Visual improvements.</span>
+                </div>
+                <div class="options-list">
+                    <div class="option-row">
+                        <label class="checkbox-wrapper">
+                            <input type="checkbox" checked>
+                            <span class="box-check"></span>
+                            <span>Enemy ESP</span>
+                        </label>
+                    </div>
+                    <div class="option-row">
+                        <label class="checkbox-wrapper">
+                            <input type="checkbox" checked>
+                            <span class="box-check"></span>
+                            <span>Line</span>
+                        </label>
+                    </div>
+                    <div class="option-row">
+                        <label class="checkbox-wrapper">
+                            <input type="checkbox" checked>
+                            <span class="box-check"></span>
+                            <span>Box</span>
+                        </label>
+                        <div class="color-dots-group">
+                            <div class="dot dot-red"></div>
+                            <div class="dot dot-green"></div>
+                        </div>
+                    </div>
+                    <div class="option-row">
+                        <label class="checkbox-wrapper">
+                            <input type="checkbox" checked>
+                            <span class="box-check"></span>
+                            <span>Nickname</span>
+                        </label>
+                    </div>
+                    <div class="option-row">
+                        <label class="checkbox-wrapper">
+                            <input type="checkbox">
+                            <span class="box-check"></span>
+                            <span>Skeleton</span>
+                        </label>
+                        <div class="color-dots-group">
+                            <div class="dot dot-red"></div>
+                            <div class="dot dot-green"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="misc" class="tab-panel">
+                <div class="panel-title-container">
+                    <span class="panel-title">📦 MISC</span>
+                    <span class="panel-divider">|</span>
+                    <span class="panel-subtitle">Game enhancements.</span>
+                </div>
+                <div class="alert-box">
+                    These features are only for fun and may be unsafe.<br>Use them at your own risk!
+                </div>
+                <div class="options-list">
+                    <div class="option-row">
+                        <label class="checkbox-wrapper">
+                            <input type="checkbox">
+                            <span class="box-check"></span>
+                            <span>No fog</span>
+                        </label>
+                    </div>
+                    <div class="option-row">
+                        <label class="checkbox-wrapper">
+                            <input type="checkbox">
+                            <span class="box-check"></span>
+                            <span>No weapon spread</span>
+                        </label>
+                    </div>
+                    <div class="option-row">
+                        <label class="checkbox-wrapper">
+                            <input type="checkbox">
+                            <span class="box-check"></span>
+                            <span>Instant loot</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div id="settings" class="tab-panel">
+                <div class="panel-title-container">
+                    <span class="panel-title">⚙️ SETTINGS</span>
+                    <span class="panel-divider">|</span>
+                    <span class="panel-subtitle">Configure options.</span>
+                </div>
+                
+                <div class="code-meta-box">
+                    1.53 (f98165167e9000a6) (12739 | 7ffffffbbbbfffff)<br>
+                    (57|6|14|15|10|8|6) | Last Heartbeat Result: 0
+                </div>
+
+                <div class="options-list">
+                    <div class="color-picker-row">
+                        <span class="picker-title">Accent Color (Nút/Highlight)</span>
+                        <input type="color" id="accentInput" class="color-box-input" value="#ff551a" oninput="setAccent(this.value)">
+                    </div>
+
+                    <div class="color-picker-row">
+                        <span class="picker-title">Menu Background (Màu nền)</span>
+                        <input type="color" id="bgInput" class="color-box-input" value="#11141a" oninput="setMenuBg(this.value)">
+                    </div>
+
+                    <div class="alert-box" style="color: var(--accent-color); padding: 0;">
+                        Subscription time left: 24 days, 3 hours, 16 minutes<br>
+                        Build at Jan 20 2026 22:05:22 - 1.7.1
+                    </div>
+
+                    <button class="btn-action">Enable silent mode</button>
+                    <button class="btn-action">Save settings</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    // XỬ LÝ CHUYỂN TAB MƯỢT MÀ
+    function openTab(e, name) {
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(name).classList.add('active');
+        e.currentTarget.classList.add('active');
+    }
+
+    // HÀM ĐỔI MÀU NHẤN CHỦ ĐẠO (ACCENT)
+    function setAccent(color) {
+        document.documentElement.style.setProperty('--accent-color', color);
+        // Tự động tạo màu hover đậm hơn một chút
+        let r = parseInt(color.slice(1,3), 16), g = parseInt(color.slice(3,5), 16), b = parseInt(color.slice(5,7), 16);
+        document.documentElement.style.setProperty('--accent-hover', `rgb(${Math.max(0,r-30)}, ${Math.max(0,g-30)}, ${Math.max(0,b-30)})`);
+    }
+
+    // HÀM ĐỔI MÀU NỀN (MENU BACKGROUND)
+    function setMenuBg(color) {
+        document.documentElement.style.setProperty('--menu-bg', color);
+        // Tự tính màu sidebar tối hơn nền chính 40% để giữ độ sâu cho UI như ảnh chụp
+        let r = parseInt(color.slice(1,3), 16), g = parseInt(color.slice(3,5), 16), b = parseInt(color.slice(5,7), 16);
+        document.documentElement.style.setProperty('--sidebar-bg', `rgb(${Math.floor(r*0.6)}, ${Math.floor(g*0.6)}, ${Math.floor(b*0.6)})`);
+        document.documentElement.style.setProperty('--item-bg', `rgb(${Math.min(255,r+10)}, ${Math.min(255,g+12)}, ${Math.min(255,b+15)})`);
+    }
+
+    // HỆ THỐNG KÉO THẢ (DRAG & DROP) BẰNG THANH TOP BAR
+    const menu = document.getElementById("flu-menu");
+    const dragZone = document.getElementById("drag-zone");
+    let isMoving = false, px = 0, py = 0;
+
+    menu.style.left = (window.innerWidth - 700) / 2 + "px";
+    menu.style.top = (window.innerHeight - 460) / 2 + "px";
+
+    dragZone.addEventListener("mousedown", (e) => {
+        isMoving = true;
+        px = e.clientX - menu.offsetLeft;
+        py = e.clientY - menu.offsetTop;
+        document.addEventListener("mousemove", moving);
+        document.addEventListener("mouseup", stopMoving);
+    });
+
+    function moving(e) {
+        if (!isMoving) return;
+        menu.style.left = (e.clientX - px) + "px";
+        menu.style.top = (e.clientY - py) + "px";
+    }
+
+    function stopMoving() {
+        isMoving = false;
+        document.removeEventListener("mousemove", moving);
+        document.removeEventListener("mouseup", stopMoving);
+    }
+</script>
+
+</body>
+</html>
+
+```
